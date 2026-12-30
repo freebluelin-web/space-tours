@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="robots" content="noindex, nofollow" />
+<meta name="color-scheme" content="dark" />
+<title>創立方 B棟 9B9｜3D 環景導覽</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.css" />
+<script src="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.js"></script>
+<style>
+:root {
+  --bg: #15130f;
+  --panel: rgba(25, 22, 18, 0.82);
+  --panel-strong: rgba(21, 18, 14, 0.92);
+  --border: rgba(244, 239, 231, 0.18);
+  --ink: #f4efe7;
+  --ink-soft: #cfc6b8;
+  --ink-muted: #9b9182;
+  --brass: #cdaa6b;
+  --brass-ink: #1d1913;
+  --shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+  --radius-card: 16px;
+  --radius-pill: 999px;
+  --font-serif: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+  --font-sans: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", -apple-system, sans-serif;
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+  background: var(--bg); color: var(--ink); font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased; user-select: none;
+}
+button { font-family: inherit; color: inherit; border: 0; background: none; cursor: pointer; padding: 0; }
+button:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+
+/* ===== PANNELLUM 3D STAGE ===== */
+#pano { position: fixed; inset: 0; width: 100%; height: 100%; background: #12100d; }
+.pnlm-panorama-info, .pnlm-controls-container, .pnlm-compass, .pnlm-about-msg { display: none !important; }
+.pnlm-load-box {
+  background: rgba(21, 18, 14, 0.88) !important;
+  border: 1px solid rgba(205, 170, 107, 0.4) !important;
+  border-radius: 14px !important;
+  color: var(--ink) !important;
+  font-family: var(--font-sans) !important;
+}
+.pnlm-lbar { border-color: rgba(205, 170, 107, 0.4) !important; }
+.pnlm-lbar-fill { background: var(--brass) !important; }
+
+/* Custom 3D Pannellum Hotspots */
+.pnlm-hotspot-base.gis-hot {
+  width: auto !important; height: auto !important;
+  background: none !important; cursor: pointer;
+}
+.gis-hot .pill {
+  transform: translate(-50%, -50%);
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 8px 16px 8px 11px; border-radius: 999px;
+  background: rgba(24, 21, 17, 0.85);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  border: 1.5px solid var(--brass);
+  color: var(--ink); font-size: 14.5px; font-weight: 600;
+  letter-spacing: 0.04em; white-space: nowrap;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  transition: transform 180ms ease, background 180ms ease, color 180ms ease;
+}
+.gis-hot:hover .pill {
+  transform: translate(-50%, -50%) scale(1.06);
+  background: var(--brass); color: var(--brass-ink);
+}
+.gis-hot .ring {
+  position: relative; width: 16px; height: 16px; border-radius: 50%;
+  border: 2px solid var(--brass); display: grid; place-items: center; flex-shrink: 0;
+}
+.gis-hot .ring::after {
+  content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--brass);
+}
+.gis-hot:hover .ring { border-color: var(--brass-ink); }
+.gis-hot:hover .ring::after { background: var(--brass-ink); }
+
+#pano.nolabel .gis-hot { opacity: 0 !important; pointer-events: none !important; }
+
+/* ===== TOP-LEFT HEADER CARD (NO LOGO, COLLAPSIBLE ON MOBILE) ===== */
+.head {
+  position: fixed; top: calc(16px + var(--safe-t)); left: calc(16px + var(--safe-l));
+  z-index: 20; max-width: min(360px, calc(100vw - 88px - var(--safe-l) - var(--safe-r)));
+  padding: 16px 20px; border-radius: var(--radius-card);
+  background: var(--panel); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border); box-shadow: var(--shadow);
+  transition: opacity 260ms ease, transform 260ms ease, padding 220ms ease;
+}
+.head-toggle {
+  display: none; align-items: center; justify-content: center;
+  width: 26px; height: 26px; margin-left: auto; border-radius: 50%;
+  background: rgba(244, 239, 231, 0.1); color: var(--ink-soft); flex-shrink: 0;
+}
+.head-toggle svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.head.collapsed .head-toggle svg { transform: rotate(180deg); }
+.head-compact-bar { display: none; align-items: center; gap: 8px; width: 100%; text-align: left; }
+.head-compact-room { font-size: 14px; font-weight: 600; color: var(--ink); white-space: nowrap; }
+.head-compact-count {
+  font-size: 11px; color: var(--brass); background: rgba(205, 170, 107, 0.15);
+  border: 1px solid rgba(205, 170, 107, 0.35); padding: 1px 7px; border-radius: 999px; white-space: nowrap;
+}
+.head-compact-count:empty { display: none; }
+.head-eyebrow {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 12px; font-weight: 600; letter-spacing: 0.12em; color: var(--brass); margin-bottom: 4px;
+}
+.floor-badge {
+  display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 6px;
+  background: rgba(205, 170, 107, 0.16); border: 1px solid rgba(205, 170, 107, 0.38);
+  font-size: 11px; letter-spacing: 0.06em; color: var(--brass); font-weight: 700;
+}
+.head-title-row { display: flex; align-items: baseline; gap: 10px; }
+.head h1 { margin: 0; font-family: var(--font-serif); font-size: 26px; font-weight: 600; line-height: 1.18; letter-spacing: 0.08em; }
+.head-unit { font-size: 13px; color: var(--ink-soft); }
+.head-loc { margin-top: 6px; font-size: 14px; color: var(--ink-soft); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.head-loc strong { color: var(--ink); font-weight: 600; }
+.view-pills { margin-top: 11px; display: flex; flex-wrap: wrap; gap: 6px; }
+.view-pills:empty { display: none; }
+.view-pill {
+  padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 500;
+  color: var(--ink-soft); background: rgba(244, 239, 231, 0.07);
+  border: 1px solid rgba(244, 239, 231, 0.15); transition: background 180ms ease, color 180ms ease;
+}
+.view-pill:hover { background: rgba(244, 239, 231, 0.15); color: var(--ink); }
+.view-pill[aria-pressed="true"] { background: var(--brass); color: var(--brass-ink); border-color: var(--brass); font-weight: 600; }
+
+/* Clean View Mode */
+body.ui-hidden .head,
+body.ui-hidden .aux-left,
+body.ui-hidden .aux-right,
+body.ui-hidden .rooms-wrap,
+body.ui-hidden #mapPanel,
+body.ui-hidden #hint,
+body.ui-hidden .tools .tool-btn:not(#btnHideUI),
+body.ui-hidden .gis-hot {
+  opacity: 0 !important; pointer-events: none !important;
+}
+body.ui-hidden #btnHideUI {
+  background: rgba(25, 22, 18, 0.56); border-color: rgba(205, 170, 107, 0.55);
+  color: var(--brass); width: auto; padding: 0 13px; border-radius: 999px; gap: 6px;
+}
+.hide-ui-label { display: none; font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+body.ui-hidden .hide-ui-label { display: inline; }
+
+/* ===== TOP-RIGHT TOOLS ===== */
+.tools {
+  position: fixed; top: calc(16px + var(--safe-t)); right: calc(16px + var(--safe-r));
+  z-index: 30; display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
+}
+.tool-btn {
+  width: 42px; height: 42px; border-radius: 50%;
+  background: var(--panel); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--border); color: var(--ink);
+  display: inline-flex; align-items: center; justify-content: center;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+  transition: background 180ms ease, color 180ms ease, border-color 180ms ease, opacity 240ms ease;
+}
+.tool-btn:hover { border-color: var(--brass); color: var(--brass); }
+.tool-btn[aria-pressed="true"] { background: var(--brass); color: var(--brass-ink); border-color: var(--brass); }
+.tool-btn svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ===== HINT ===== */
+#hint {
+  position: fixed; left: 50%; bottom: calc(122px + var(--safe-b)); transform: translateX(-50%);
+  z-index: 15; pointer-events: none; padding: 9px 18px; border-radius: 999px;
+  background: rgba(24, 21, 17, 0.78); backdrop-filter: blur(8px);
+  border: 1px solid var(--border); color: var(--ink); font-size: 13.5px; white-space: nowrap;
+  max-width: calc(100vw - 28px); overflow: hidden; text-overflow: ellipsis;
+  transition: opacity 450ms ease;
+}
+#hint.hidden { opacity: 0; }
+
+/* ===== BOTTOM AUX ===== */
+.aux-left { position: fixed; left: calc(16px + var(--safe-l)); bottom: calc(74px + var(--safe-b)); z-index: 20; display: flex; align-items: center; gap: 8px; }
+.aux-right { position: fixed; right: calc(16px + var(--safe-r)); bottom: calc(74px + var(--safe-b)); z-index: 22; }
+.glass-pill {
+  height: 42px; padding: 0 16px; border-radius: 999px;
+  background: var(--panel); backdrop-filter: blur(10px);
+  border: 1px solid var(--border); color: var(--ink); font-size: 14px; font-weight: 500;
+  display: inline-flex; align-items: center; gap: 7px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+}
+.glass-pill:hover { border-color: var(--brass); color: var(--brass); }
+.glass-pill[aria-pressed="true"] { background: rgba(205, 170, 107, 0.2); border-color: var(--brass); color: var(--brass); }
+.glass-pill svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.shot-counter {
+  height: 42px; padding: 0 13px; border-radius: 999px;
+  background: rgba(25, 22, 18, 0.65); border: 1px solid rgba(244, 239, 231, 0.12);
+  color: var(--ink-soft); font-size: 13px; display: inline-flex; align-items: center; gap: 4px;
+}
+.shot-counter strong { color: var(--brass); }
+
+/* ===== FLOORPLAN ===== */
+#mapPanel {
+  position: fixed; right: calc(16px + var(--safe-r)); bottom: calc(126px + var(--safe-b));
+  z-index: 25; width: min(340px, calc(100vw - 32px - var(--safe-l) - var(--safe-r)));
+  padding: 14px; border-radius: var(--radius-card);
+  background: var(--panel-strong); backdrop-filter: blur(14px);
+  border: 1px solid var(--border); box-shadow: var(--shadow);
+  transition: opacity 240ms ease, transform 240ms ease;
+}
+#mapPanel.closed { opacity: 0; transform: scale(0.92) translateY(10px); pointer-events: none; }
+.map-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.map-tabs { display: inline-flex; padding: 3px; border-radius: 999px; background: rgba(244, 239, 231, 0.08); border: 1px solid rgba(244, 239, 231, 0.12); }
+.map-tab { padding: 5px 13px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--ink-soft); }
+.map-tab[aria-selected="true"] { background: var(--brass); color: var(--brass-ink); }
+.map-close { width: 30px; height: 30px; border-radius: 50%; background: rgba(244, 239, 231, 0.08); color: var(--ink-soft); display: grid; place-items: center; font-size: 17px; }
+.map-canvas-wrap { position: relative; width: 100%; aspect-ratio: 867 / 490; border-radius: 10px; background: #1c1915; border: 1px solid rgba(244, 239, 231, 0.1); overflow: hidden; }
+.floor-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: none; }
+.floor-svg.active { display: block; }
+.radar-cone {
+  position: absolute; width: 96px; height: 96px; margin-left: -48px; margin-top: -48px;
+  border-radius: 50%; pointer-events: none; z-index: 3;
+  background: conic-gradient(from -32deg, rgba(205, 170, 107, 0.56) 0deg 64deg, transparent 64deg 360deg);
+  -webkit-mask-image: radial-gradient(circle, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.45) 48%, transparent 72%);
+  mask-image: radial-gradient(circle, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.45) 48%, transparent 72%);
+}
+.radar-cone.hidden { opacity: 0; }
+.map-dots { position: absolute; inset: 0; z-index: 5; }
+.map-dot {
+  position: absolute; transform: translate(-50%, -50%); width: 22px; height: 22px; border-radius: 50%;
+  background: rgba(25, 22, 18, 0.92); border: 2px solid var(--ink); display: grid; place-items: center;
+}
+.map-dot::after { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--ink); }
+.map-dot[aria-current="true"] { background: var(--brass); border-color: #fff; transform: translate(-50%, -50%) scale(1.18); }
+.map-dot[aria-current="true"]::after { background: var(--brass-ink); }
+.map-dot-tip {
+  position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%);
+  padding: 3px 8px; border-radius: 6px; background: rgba(18, 16, 13, 0.94);
+  border: 1px solid var(--border); color: var(--ink); font-size: 11px; font-weight: 600;
+  white-space: nowrap; pointer-events: none; opacity: 0;
+}
+.map-dot:hover .map-dot-tip, .map-dot[aria-current="true"] .map-dot-tip { opacity: 1; }
+.map-foot { margin-top: 9px; display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: var(--ink-muted); }
+.scalebar { display: inline-flex; align-items: center; gap: 6px; }
+.scalebar-line { width: 34px; height: 6px; border-left: 1.5px solid var(--ink-soft); border-right: 1.5px solid var(--ink-soft); border-bottom: 1.5px solid var(--ink-soft); }
+
+/* ===== BOTTOM ROOM BAR ===== */
+.rooms-wrap { position: fixed; left: calc(16px + var(--safe-l)); right: calc(16px + var(--safe-r)); bottom: calc(16px + var(--safe-b)); z-index: 20; display: flex; justify-content: center; pointer-events: none; }
+nav.rooms {
+  pointer-events: auto; display: flex; align-items: center; gap: 8px; max-width: 100%;
+  overflow-x: auto; padding: 4px 6px; scrollbar-width: none;
+  mask-image: linear-gradient(to right, transparent 0, #000 12px, #000 calc(100% - 12px), transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 12px, #000 calc(100% - 12px), transparent 100%);
+}
+nav.rooms::-webkit-scrollbar { display: none; }
+.room-divider { width: 1px; height: 22px; background: rgba(244, 239, 231, 0.2); flex-shrink: 0; }
+.room-btn {
+  flex-shrink: 0; height: 44px; padding: 0 18px; border-radius: 999px;
+  background: var(--panel); backdrop-filter: blur(10px);
+  border: 1px solid var(--border); color: var(--ink); font-size: 15px; font-weight: 500;
+  display: inline-flex; align-items: center; gap: 7px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.32);
+}
+.room-btn[aria-current="true"] { background: var(--brass); color: var(--brass-ink); border-color: var(--brass); font-weight: 700; }
+.room-btn .f-tag { font-size: 11px; font-weight: 700; opacity: 0.72; }
+
+/* ===== GALLERY MODAL ===== */
+#galleryModal {
+  position: fixed; inset: 0; z-index: 50; background: rgba(14, 12, 10, 0.88);
+  backdrop-filter: blur(14px); display: flex; flex-direction: column;
+  padding: calc(20px + var(--safe-t)) 20px calc(20px + var(--safe-b));
+  opacity: 0; pointer-events: none; transition: opacity 240ms ease;
+}
+#galleryModal.open { opacity: 1; pointer-events: auto; }
+.gal-head { display: flex; align-items: center; justify-content: space-between; max-width: 1200px; width: 100%; margin: 0 auto 14px; }
+.gal-head h2 { margin: 0; font-family: var(--font-serif); font-size: 20px; }
+.gal-close { width: 40px; height: 40px; border-radius: 50%; background: rgba(244, 239, 231, 0.1); border: 1px solid var(--border); font-size: 22px; display: grid; place-items: center; }
+.gal-body { flex: 1; overflow-y: auto; max-width: 1200px; width: 100%; margin: 0 auto; }
+.gal-section-title { margin: 14px 0 9px; font-size: 13px; font-weight: 700; letter-spacing: 0.12em; color: var(--brass); }
+.gal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.gal-card { border-radius: 12px; overflow: hidden; background: #1d1a16; border: 1.5px solid rgba(244, 239, 231, 0.14); text-align: left; }
+.gal-card.current { border-color: var(--brass); }
+.gal-card img { display: block; width: 100%; aspect-ratio: 2 / 1; object-fit: cover; }
+.gal-card-info { padding: 8px 11px; }
+.gal-card-room { font-size: 13.5px; font-weight: 600; }
+.gal-card-sub { margin-top: 2px; font-size: 11.5px; color: var(--ink-soft); }
+
+/* ===== MOBILE RESPONSIVE ===== */
+@media (max-width: 768px) {
+  .head { top: calc(10px + var(--safe-t)); left: calc(10px + var(--safe-l)); padding: 10px 13px; border-radius: 14px; max-width: calc(100vw - 68px - var(--safe-l) - var(--safe-r)); }
+  .head.collapsed { padding: 6px 10px 6px 12px; border-radius: 999px; }
+  .head.collapsed .head-full { display: none; }
+  .head.collapsed .head-compact-bar { display: flex; }
+  .head-toggle { display: inline-flex; }
+  .head h1 { font-size: 19px; }
+  .head-loc { font-size: 12px; }
+  .view-pill { padding: 4px 10px; font-size: 11.5px; }
+  .tools { top: calc(10px + var(--safe-t)); right: calc(10px + var(--safe-r)); gap: 6px; }
+  .tool-btn { width: 36px; height: 36px; }
+  .tool-btn svg { width: 16px; height: 16px; }
+  #btnZoomIn, #btnZoomOut { display: none; }
+  .rooms-wrap { left: calc(8px + var(--safe-l)); right: calc(8px + var(--safe-r)); bottom: calc(8px + var(--safe-b)); }
+  .room-btn { height: 34px; padding: 0 12px; font-size: 13px; }
+  .glass-pill { height: 34px; padding: 0 11px; font-size: 12px; }
+  .shot-counter { display: none; }
+  .aux-left { left: calc(10px + var(--safe-l)); bottom: calc(50px + var(--safe-b)); }
+  .aux-right { right: calc(10px + var(--safe-r)); bottom: calc(50px + var(--safe-b)); }
+  #mapPanel { right: calc(10px + var(--safe-r)); bottom: calc(92px + var(--safe-b)); width: min(300px, calc(100vw - 20px)); padding: 11px; }
+  #hint { bottom: calc(92px + var(--safe-b)); font-size: 12px; }
+  .gis-hot .pill { font-size: 12.5px; padding: 6px 12px 6px 9px; }
+}
+@media (max-height: 500px) {
+  .head-eyebrow { display: none; }
+  .tools { flex-direction: row; }
+  #mapPanel { top: 56px; bottom: auto; width: 230px; padding: 9px; }
+  .map-foot, #hint { display: none; }
+}
+</style>
+</head>
+<body>
+
+<div id="pano" aria-label="3D 環景檢視區"></div>
+
+<!-- Top-Left Info Card (No Logo, Collapsible) -->
+<header class="head" id="headCard">
+  <button class="head-compact-bar" id="btnHeadExpand" type="button" aria-label="展開空間資訊">
+    <span class="floor-badge" id="floorBadgeCompact">1F</span>
+    <span class="head-compact-room" id="nowRoomCompact">玄關 · 白天自然光</span>
+    <span class="head-compact-count" id="viewCountCompact"></span>
+    <span class="head-toggle"><svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg></span>
+  </button>
+  <div class="head-full">
+    <div class="head-eyebrow">
+      <span class="floor-badge" id="floorBadge">1F</span>
+      <span>3D 環景導覽</span>
+      <button class="head-toggle" id="btnHeadCollapse" type="button" aria-label="收合資訊卡">
+        <svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg>
+      </button>
+    </div>
+    <div class="head-title-row">
+      <h1>創立方</h1>
+      <span class="head-unit">B棟 9B9</span>
+    </div>
+    <div class="head-loc">
+      <span>目前位置：<strong id="nowRoom">玄關</strong></span>
+      <span>·</span>
+      <span id="nowView">玄關全景・白天自然光</span>
+    </div>
+    <div class="view-pills" id="viewPills" role="group" aria-label="切換視角與燈光"></div>
+  </div>
+</header>
+
+<!-- Top-Right Controls -->
+<aside class="tools" aria-label="檢視控制">
+  <button class="tool-btn" id="btnHideUI" aria-pressed="false" title="隱藏／顯示全部介面">
+    <svg viewBox="0 0 24 24" id="iconHideUI"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+    <span class="hide-ui-label">顯示選單</span>
+  </button>
+  <button class="tool-btn" id="btnZoomIn" title="放大視角">
+    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+  </button>
+  <button class="tool-btn" id="btnZoomOut" title="縮小視角">
+    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+  </button>
+  <button class="tool-btn" id="btnGallery" title="全部 24 張視角總覽">
+    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+  </button>
+  <button class="tool-btn" id="btnFullscreen" title="全螢幕">
+    <svg viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+  </button>
+</aside>
+
+<div id="hint">拖曳可 3D 上下左右環顧・輕點畫面可隱藏選單</div>
+
+<div class="aux-left">
+  <button class="glass-pill" id="btnLabels" aria-pressed="false">
+    <svg viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>
+    <span id="btnLabelsText">隱藏標籤</span>
+  </button>
+  <div class="shot-counter"><strong id="shotIdx">1</strong> / <span>24</span></div>
+</div>
+
+<div class="aux-right">
+  <button class="glass-pill" id="btnMap" aria-expanded="true" aria-controls="mapPanel">
+    <svg viewBox="0 0 24 24"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+    <span id="btnMapText">收起平面圖</span>
+  </button>
+</div>
+
+<!-- 1F / 2F Floorplan -->
+<section id="mapPanel" aria-label="互動平面配置圖">
+  <div class="map-head">
+    <div class="map-tabs" role="tablist">
+      <button class="map-tab" role="tab" id="tab1F" aria-selected="true">1F 一樓</button>
+      <button class="map-tab" role="tab" id="tab2F" aria-selected="false">2F 二樓</button>
+    </div>
+    <button class="map-close" id="btnMapClose" aria-label="關閉平面圖">&times;</button>
+  </div>
+  <div class="map-canvas-wrap">
+    <svg class="floor-svg active" id="svg1F" viewBox="0 0 867 490">
+      <rect x="42" y="34" width="760" height="366" rx="4" fill="#26221c" stroke="#cfc6b8" stroke-width="5"/>
+      <rect x="195" y="400" width="230" height="62" fill="#1e1b16" stroke="#7d7468" stroke-width="2.5" stroke-dasharray="6 4"/>
+      <text x="310" y="438" fill="#8e8577" font-size="18" text-anchor="middle">陽台</text>
+      <rect x="26" y="394" width="90" height="72" fill="#443d34"/>
+      <rect x="742" y="394" width="76" height="76" fill="#443d34"/>
+      <rect x="45" y="196" width="166" height="202" fill="#211d18" stroke="#9d9385" stroke-width="3"/>
+      <text x="128" y="305" fill="#7d7468" font-size="20" text-anchor="middle">衛浴</text>
+      <rect x="45" y="37" width="218" height="159" fill="#29241e"/>
+      <rect x="50" y="42" width="186" height="44" fill="#352f27" stroke="#8c8274" stroke-width="2"/>
+      <rect x="50" y="152" width="194" height="40" fill="#352f27" stroke="#8c8274" stroke-width="2"/>
+      <text x="148" y="126" fill="#a89e8f" font-size="22" font-weight="600" text-anchor="middle">廚房</text>
+      <rect x="330" y="37" width="265" height="78" fill="#2d2720" stroke="#9d9385" stroke-width="2.5"/>
+      <path d="M342 76 L560 76 M548 68 L560 76 L548 84" fill="none" stroke="#cdaa6b" stroke-width="2.2"/>
+      <path d="M620 34 Q620 96 682 96" fill="none" stroke="#cdaa6b" stroke-width="2" stroke-dasharray="5 4"/>
+      <line x1="682" y1="34" x2="682" y2="96" stroke="#cdaa6b" stroke-width="3"/>
+      <rect x="752" y="88" width="46" height="122" fill="#3a332a" stroke="#9d9385" stroke-width="2"/>
+      <text x="698" y="146" fill="#cfc6b8" font-size="22" font-weight="600" text-anchor="middle">玄關</text>
+      <rect x="211" y="196" width="214" height="202" fill="#28231d"/>
+      <rect x="378" y="196" width="47" height="46" fill="#181512" stroke="#cdaa6b" stroke-width="2.2"/>
+      <rect x="380" y="242" width="45" height="150" fill="#3a332a" stroke="#9d9385" stroke-width="2"/>
+      <text x="302" y="316" fill="#cfc6b8" font-size="22" font-weight="600" text-anchor="middle">多功能室</text>
+      <line x1="425" y1="196" x2="425" y2="398" stroke="#9d9385" stroke-width="3.5"/>
+      <rect x="442" y="218" width="84" height="162" rx="8" fill="#3b352d" stroke="#a89e8f" stroke-width="2.2"/>
+      <circle cx="566" cy="296" r="24" fill="#302b24" stroke="#8c8274" stroke-width="1.8"/>
+      <rect x="756" y="216" width="42" height="172" fill="#3a332a" stroke="#9d9385" stroke-width="2"/>
+      <line x1="752" y1="252" x2="752" y2="352" stroke="#cdaa6b" stroke-width="4"/>
+      <line x1="435" y1="400" x2="756" y2="400" stroke="#cdaa6b" stroke-width="4" stroke-dasharray="10 5"/>
+      <text x="646" y="308" fill="#cfc6b8" font-size="24" font-weight="600" text-anchor="middle">客廳</text>
+    </svg>
+    <svg class="floor-svg" id="svg2F" viewBox="0 0 867 490">
+      <rect x="42" y="34" width="760" height="366" rx="4" fill="#26221c" stroke="#cfc6b8" stroke-width="5"/>
+      <rect x="26" y="394" width="90" height="72" fill="#443d34"/>
+      <rect x="742" y="394" width="76" height="76" fill="#443d34"/>
+      <rect x="45" y="37" width="298" height="205" fill="#2b261f" stroke="#9d9385" stroke-width="3"/>
+      <rect x="49" y="42" width="52" height="194" fill="#3a332a" stroke="#9d9385" stroke-width="2"/>
+      <rect x="174" y="44" width="154" height="134" rx="6" fill="#3b352d" stroke="#a89e8f" stroke-width="2.2"/>
+      <line x1="210" y1="242" x2="328" y2="242" stroke="#cdaa6b" stroke-width="4.5" stroke-dasharray="12 4"/>
+      <text x="250" y="138" fill="#cfc6b8" font-size="23" font-weight="600" text-anchor="middle">主臥室</text>
+      <rect x="45" y="242" width="144" height="156" fill="#211d18" stroke="#9d9385" stroke-width="3"/>
+      <text x="117" y="328" fill="#7d7468" font-size="20" text-anchor="middle">衛浴</text>
+      <rect x="189" y="242" width="236" height="156" fill="#29241e" stroke="#9d9385" stroke-width="2.5"/>
+      <circle cx="240" cy="348" r="24" fill="#4a3d31" stroke="#8c8274" stroke-width="1.8"/>
+      <line x1="425" y1="242" x2="425" y2="398" stroke="#cdaa6b" stroke-width="3.5"/>
+      <text x="316" y="326" fill="#cfc6b8" font-size="22" font-weight="600" text-anchor="middle">休閒空間</text>
+      <rect x="343" y="37" width="252" height="72" fill="#2d2720" stroke="#9d9385" stroke-width="2.2"/>
+      <rect x="595" y="54" width="202" height="36" fill="#3a332a" stroke="#9d9385" stroke-width="2"/>
+      <text x="580" y="148" fill="#cfc6b8" font-size="21" font-weight="600" text-anchor="middle">二樓走道</text>
+      <rect x="425" y="176" width="374" height="222" fill="#181511" stroke="#cdaa6b" stroke-width="2.5"/>
+      <line x1="425" y1="176" x2="799" y2="398" stroke="rgba(205,170,107,0.22)" stroke-width="1.8" stroke-dasharray="8 6"/>
+      <line x1="799" y1="176" x2="425" y2="398" stroke="rgba(205,170,107,0.22)" stroke-width="1.8" stroke-dasharray="8 6"/>
+      <text x="612" y="296" fill="#8e8577" font-size="23" text-anchor="middle">挑空區</text>
+    </svg>
+    <div class="radar-cone" id="radarCone"></div>
+    <div class="map-dots" id="mapDots"></div>
+  </div>
+  <div class="map-foot">
+    <span class="scalebar"><span class="scalebar-line"></span><span>1 公尺</span></span>
+    <span>點圓點快速跳轉空間</span>
+  </div>
+</section>
+
+<div class="rooms-wrap">
+  <nav class="rooms" id="roomNav" aria-label="空間快速切換"></nav>
+</div>
+
+<div id="galleryModal" role="dialog" aria-modal="true">
+  <div class="gal-head">
+    <h2>創立方 B棟 9B9｜全部 24 個 3D 環景視角</h2>
+    <button class="gal-close" id="btnGalClose" aria-label="關閉總覽">&times;</button>
+  </div>
+  <div class="gal-body" id="galBody"></div>
+</div>
+
+<script>
+(() => {
+  const ROOMS = [
+    {
+      id: "entry", name: "玄關", floor: "1F", mapX: 79, mapY: 28,
+      views: [
+        { id: "entry-day", label: "白天自然光", subtitle: "玄關全景・白天自然光", src: "images/01_entry_day.jpg", baseYaw: 225,
+          hots: [
+            { text: "走到 客廳", scene: "living-wide", yaw: -16, pitch: -14 },
+            { text: "往 多功能室", scene: "study-wide", yaw: -26, pitch: -3 },
+            { text: "往 梯廳廚房", scene: "stair-kitchen", yaw: 3, pitch: -2 },
+            { text: "上 二樓走道", scene: "2f-stair-hall", yaw: 21, pitch: 16 }
+          ]
+        },
+        { id: "entry-warm", label: "暖光氛圍", subtitle: "玄關全景・暖光氛圍", src: "images/02_entry_warm.jpg", baseYaw: 225,
+          hots: [
+            { text: "走到 客廳", scene: "living-wide", yaw: -16, pitch: -14 },
+            { text: "往 多功能室", scene: "study-wide", yaw: -26, pitch: -3 },
+            { text: "往 梯廳廚房", scene: "stair-kitchen", yaw: 3, pitch: -2 },
+            { text: "上 二樓走道", scene: "2f-stair-hall", yaw: 21, pitch: 16 }
+          ]
+        }
+      ]
+    },
+    {
+      id: "living", name: "客廳", floor: "1F", mapX: 70, mapY: 62,
+      views: [
+        { id: "living-wide", label: "全景", subtitle: "客廳全景・落地採光與挑空", src: "images/03_living_wide.jpg", baseYaw: 280,
+          hots: [
+            { text: "轉身看 電視牆 ↻", scene: "living-tv", yaw: 44, pitch: -6 },
+            { text: "往 多功能室", scene: "study-wide", yaw: 8, pitch: -4 },
+            { text: "往 梯廳廚房", scene: "stair-kitchen", yaw: 30, pitch: -3 },
+            { text: "上 二樓俯瞰", scene: "2f-void-living", yaw: 5, pitch: 16 }
+          ]
+        },
+        { id: "living-tv", label: "電視牆", subtitle: "客廳正面・75吋電視主牆", src: "images/04_living_tv.jpg", baseYaw: 90,
+          hots: [
+            { text: "↺ 轉身看 沙發全景", scene: "living-wide", yaw: -44, pitch: -6 },
+            { text: "回 玄關", scene: "entry-day", yaw: -38, pitch: -11 },
+            { text: "上 二樓走道", scene: "2f-corridor", yaw: -30, pitch: 15 }
+          ]
+        },
+        { id: "living-tv-side", label: "採光面", subtitle: "電視主牆與挑高落地窗", src: "images/05_living_tv_side.jpg", baseYaw: 112,
+          hots: [
+            { text: "↺ 轉身看 客廳全景", scene: "living-wide", yaw: -42, pitch: -8 },
+            { text: "回 玄關", scene: "entry-day", yaw: -40, pitch: -12 }
+          ]
+        },
+        { id: "living-sofa-entry", label: "往玄關", subtitle: "沙發區望向玄關與二樓夾層", src: "images/06_living_sofa_to_entry.jpg", baseYaw: 42,
+          hots: [
+            { text: "回 玄關", scene: "entry-day", yaw: 0, pitch: -8 },
+            { text: "看 電視主牆 ↻", scene: "living-tv", yaw: 40, pitch: -8 },
+            { text: "上 二樓走道", scene: "2f-corridor", yaw: -10, pitch: 16 }
+          ]
+        },
+        { id: "living-stair-detail", label: "洞石近景", subtitle: "樓梯洞石牆與長虹玻璃拱門", src: "images/07_living_stair_detail.jpg", baseYaw: 315,
+          hots: [
+            { text: "往 多功能室", scene: "study-wide", yaw: -38, pitch: -3 },
+            { text: "往 梯廳廚房", scene: "stair-kitchen", yaw: -6, pitch: -3 },
+            { text: "回 玄關", scene: "entry-day", yaw: 42, pitch: -10 }
+          ]
+        },
+        { id: "living-white-col", label: "白牆方案", subtitle: "設計比對・柱體純白漆面", src: "images/08_living_white_col.jpg", baseYaw: 280,
+          hots: [{ text: "切換 黑玻柱版", scene: "living-wide", yaw: 16, pitch: -2 }]
+        },
+        { id: "living-wood-trim", label: "木紋收邊", subtitle: "設計比對・梯側木紋收邊", src: "images/09_living_wood_trim.jpg", baseYaw: 280,
+          hots: [{ text: "切換 標準全景", scene: "living-wide", yaw: 0, pitch: -14 }]
+        }
+      ]
+    },
+    {
+      id: "study", name: "多功能室", floor: "1F", mapX: 36, mapY: 62,
+      views: [
+        { id: "study-wide", label: "空間全景", subtitle: "多功能室入口・書桌與陽台", src: "images/10_study_wide.jpg", baseYaw: 145,
+          hots: [
+            { text: "走到 客廳", scene: "living-tv", yaw: -30, pitch: -7 },
+            { text: "看 廚房內側 ↻", scene: "kitchen-white", yaw: 42, pitch: -8 }
+          ]
+        },
+        { id: "study-balcony", label: "書桌陽台", subtitle: "多功能書桌與落地陽台門", src: "images/11_study_balcony.jpg", baseYaw: 180,
+          hots: [
+            { text: "↺ 看 穿透客廳視角", scene: "study-to-living", yaw: -22, pitch: -4 },
+            { text: "往 廚房", scene: "kitchen-white", yaw: 40, pitch: -10 }
+          ]
+        },
+        { id: "study-to-living", label: "穿透視角", subtitle: "書桌區穿透望向客廳電視牆", src: "images/12_study_to_living.jpg", baseYaw: 90,
+          hots: [
+            { text: "走到 客廳", scene: "living-tv", yaw: -10, pitch: -2 },
+            { text: "回 多功能室全景", scene: "study-wide", yaw: 38, pitch: -10 }
+          ]
+        }
+      ]
+    },
+    {
+      id: "kitchen", name: "梯廳廚房", floor: "1F", mapX: 34, mapY: 28,
+      views: [
+        { id: "stair-kitchen", label: "梯廳全景", subtitle: "廚房梯廳望向客廳與樓梯", src: "images/13_stair_kitchen.jpg", baseYaw: 95,
+          hots: [
+            { text: "上 二樓走道", scene: "2f-stair-hall", yaw: -24, pitch: 5 },
+            { text: "走到 客廳", scene: "living-tv", yaw: 3, pitch: -5 },
+            { text: "往 多功能室", scene: "study-wide", yaw: 36, pitch: -9 },
+            { text: "↺ 轉身看 廚房內側", scene: "kitchen-white", yaw: -44, pitch: -8 }
+          ]
+        },
+        { id: "kitchen-white", label: "廚房・淺白", subtitle: "廚房全景・淺白廚具與電器櫃", src: "images/21_kitchen_white.jpg", baseYaw: 260,
+          hots: [
+            { text: "往 多功能室", scene: "study-wide", yaw: -34, pitch: -12 },
+            { text: "看 梯廳與客廳 ↻", scene: "stair-kitchen", yaw: 40, pitch: -12 }
+          ]
+        },
+        { id: "kitchen-wood", label: "廚房・木紋", subtitle: "廚房全景・溫潤木紋與黑玻吊櫃", src: "images/22_kitchen_wood.jpg", baseYaw: 275,
+          hots: [
+            { text: "往 多功能室", scene: "study-wide", yaw: -42, pitch: -12 },
+            { text: "看 冰箱梯口 ↻", scene: "kitchen-to-stair", yaw: 34, pitch: -10 }
+          ]
+        },
+        { id: "kitchen-to-stair", label: "冰箱梯口", subtitle: "廚房電器收納櫃與一樓樓梯口", src: "images/23_kitchen_to_stair.jpg", baseYaw: 345,
+          hots: [
+            { text: "上 二樓走道", scene: "2f-stair-hall", yaw: 18, pitch: -8 },
+            { text: "↺ 看 廚房內側", scene: "kitchen-wood", yaw: -18, pitch: -8 }
+          ]
+        }
+      ]
+    },
+    {
+      id: "hallway2f", name: "二樓走道", floor: "2F", mapX: 65, mapY: 29,
+      views: [
+        { id: "2f-stair-hall", label: "梯口走道", subtitle: "二樓梯口走道與挑空玻璃欄杆", src: "images/14_2f_stair_hall.jpg", baseYaw: 270,
+          hots: [
+            { text: "往 休閒空間", scene: "2f-lounge", yaw: -30, pitch: -2 },
+            { text: "下 一樓梯廳", scene: "stair-kitchen", yaw: 22, pitch: -11 },
+            { text: "轉身看 收納櫃 ↻", scene: "2f-corridor", yaw: 44, pitch: -4 }
+          ]
+        },
+        { id: "2f-corridor", label: "往收納櫃", subtitle: "二樓走道望向儲藏收納櫃", src: "images/15_2f_corridor.jpg", baseYaw: 90,
+          hots: [
+            { text: "下 一樓梯廳", scene: "stair-kitchen", yaw: -42, pitch: -11 },
+            { text: "往 休閒空間", scene: "2f-lounge", yaw: 40, pitch: -5 },
+            { text: "挑空俯瞰客廳", scene: "2f-void-living", yaw: 16, pitch: -12 }
+          ]
+        },
+        { id: "2f-void-living", label: "俯瞰客廳", subtitle: "二樓挑空俯瞰客廳電視牆與落地窗", src: "images/24_2f_void_living.jpg", baseYaw: 165,
+          hots: [
+            { text: "下 一樓客廳", scene: "living-wide", yaw: -4, pitch: -13 },
+            { text: "往 休閒空間", scene: "2f-lounge", yaw: 40, pitch: -16 }
+          ]
+        },
+        { id: "2f-void-view", label: "俯瞰書房", subtitle: "挑空俯瞰二樓休閒區與一樓書房", src: "images/16_2f_void_view.jpg", baseYaw: 240,
+          hots: [
+            { text: "往 休閒空間", scene: "2f-lounge", yaw: -14, pitch: -3 },
+            { text: "進入 主臥室", scene: "master-open-day", yaw: 3, pitch: 5 },
+            { text: "下 一樓客廳", scene: "living-wide", yaw: -5, pitch: -20 }
+          ]
+        }
+      ]
+    },
+    {
+      id: "lounge2f", name: "休閒空間", floor: "2F", mapX: 36, mapY: 66,
+      views: [
+        { id: "2f-lounge", label: "懶骨頭區", subtitle: "二樓開放式休閒空間與長虹拉門", src: "images/17_2f_lounge.jpg", baseYaw: 35,
+          hots: [
+            { text: "進入 主臥室", scene: "master-open-day", yaw: 1, pitch: -4 },
+            { text: "往 二樓走道", scene: "2f-stair-hall", yaw: 36, pitch: -7 }
+          ]
+        }
+      ]
+    },
+    {
+      id: "master", name: "主臥室", floor: "2F", mapX: 28, mapY: 31,
+      views: [
+        { id: "master-open-day", label: "開門・白天", subtitle: "主臥室往休閒區・長虹拉門開啟", src: "images/18_master_open_day.jpg", baseYaw: 175,
+          hots: [
+            { text: "往 休閒空間", scene: "2f-lounge", yaw: -8, pitch: -5 },
+            { text: "轉身看 衣櫃 ↻", scene: "master-wardrobe", yaw: 38, pitch: -5 }
+          ]
+        },
+        { id: "master-closed-night", label: "關門・暖燈", subtitle: "主臥室夜間燈光・長虹拉門關閉", src: "images/19_master_closed_night.jpg", baseYaw: 175,
+          hots: [
+            { text: "往 休閒空間", scene: "2f-lounge", yaw: -8, pitch: -5 },
+            { text: "轉身看 衣櫃 ↻", scene: "master-wardrobe", yaw: 38, pitch: -5 }
+          ]
+        },
+        { id: "master-wardrobe", label: "衣櫃視角", subtitle: "主臥室整排白色衣櫃與化妝桌", src: "images/20_master_wardrobe.jpg", baseYaw: 275,
+          hots: [
+            { text: "↺ 轉身看 長虹拉門", scene: "master-open-day", yaw: -44, pitch: -5 }
+          ]
+        }
+      ]
+    }
+  ];
+
+  const ALL = [];
+  const SCENE_META = {};
+  const scenesConfig = {};
+
+  ROOMS.forEach(room => {
+    room.views.forEach(view => {
+      ALL.push({ room, view });
+      SCENE_META[view.id] = { room, view };
+      scenesConfig[view.id] = {
+        type: "equirectangular",
+        panorama: view.src,
+        haov: 128,
+        vaov: 63,
+        vOffset: 0,
+        yaw: 0,
+        pitch: 0,
+        hfov: window.innerWidth <= 768 ? 72 : 84,
+        minHfov: 44,
+        maxHfov: 96,
+        minYaw: -56,
+        maxYaw: 56,
+        minPitch: -24,
+        maxPitch: 24,
+        hotSpots: (view.hots || []).map(h => ({
+          pitch: h.pitch,
+          yaw: h.yaw,
+          cssClass: "gis-hot",
+          createTooltipFunc: (div, args) => {
+            const p = document.createElement("div");
+            p.className = "pill";
+            p.innerHTML = `<span class="ring"></span><span>${args.text}</span>`;
+            div.appendChild(p);
+          },
+          createTooltipArgs: { text: h.text },
+          clickHandlerFunc: () => loadView(h.scene)
+        }))
+      };
+    });
+  });
+
+  // DOM refs
+  const panoEl = document.getElementById("pano");
+  const headCard = document.getElementById("headCard");
+  const btnHeadExpand = document.getElementById("btnHeadExpand");
+  const btnHeadCollapse = document.getElementById("btnHeadCollapse");
+  const floorBadge = document.getElementById("floorBadge");
+  const floorBadgeCompact = document.getElementById("floorBadgeCompact");
+  const nowRoomEl = document.getElementById("nowRoom");
+  const nowRoomCompact = document.getElementById("nowRoomCompact");
+  const viewCountCompact = document.getElementById("viewCountCompact");
+  const nowViewEl = document.getElementById("nowView");
+  const viewPillsEl = document.getElementById("viewPills");
+  const roomNavEl = document.getElementById("roomNav");
+  const hintEl = document.getElementById("hint");
+  const shotIdxEl = document.getElementById("shotIdx");
+  const btnHideUI = document.getElementById("btnHideUI");
+  const iconHideUI = document.getElementById("iconHideUI");
+  const btnLabels = document.getElementById("btnLabels");
+  const btnLabelsText = document.getElementById("btnLabelsText");
+  const btnMap = document.getElementById("btnMap");
+  const btnMapText = document.getElementById("btnMapText");
+  const btnMapClose = document.getElementById("btnMapClose");
+  const mapPanel = document.getElementById("mapPanel");
+  const tab1F = document.getElementById("tab1F");
+  const tab2F = document.getElementById("tab2F");
+  const svg1F = document.getElementById("svg1F");
+  const svg2F = document.getElementById("svg2F");
+  const mapDotsEl = document.getElementById("mapDots");
+  const radarCone = document.getElementById("radarCone");
+  const btnZoomIn = document.getElementById("btnZoomIn");
+  const btnZoomOut = document.getElementById("btnZoomOut");
+  const btnGallery = document.getElementById("btnGallery");
+  const btnFullscreen = document.getElementById("btnFullscreen");
+  const galleryModal = document.getElementById("galleryModal");
+  const btnGalClose = document.getElementById("btnGalClose");
+  const galBody = document.getElementById("galBody");
+
+  const initHash = location.hash.replace(/^#/, "");
+  const firstScene = SCENE_META[initHash] ? initHash : "entry-day";
+  let currentId = firstScene;
+  let mapFloor = SCENE_META[firstScene].room.floor;
+  let mapOpen = window.innerWidth >= 820;
+
+  const viewer = pannellum.viewer("pano", {
+    default: {
+      firstScene: firstScene,
+      sceneFadeDuration: 420,
+      autoLoad: true,
+      showControls: false,
+      compass: false,
+      friction: 0.14
+    },
+    scenes: scenesConfig
+  });
+
+  function updateRadar() {
+    const meta = SCENE_META[currentId];
+    if (!meta || mapFloor !== meta.room.floor) {
+      radarCone.classList.add("hidden");
+      return;
+    }
+    radarCone.classList.remove("hidden");
+    radarCone.style.left = `${meta.room.mapX}%`;
+    radarCone.style.top = `${meta.room.mapY}%`;
+    const yaw = (meta.view.baseYaw + (viewer.getYaw() || 0)) % 360;
+    radarCone.style.transform = `rotate(${yaw.toFixed(1)}deg)`;
+  }
+
+  function radarLoop() {
+    updateRadar();
+    requestAnimationFrame(radarLoop);
+  }
+
+  function syncUI(sceneId, updateHash = true) {
+    currentId = sceneId;
+    const { room, view } = SCENE_META[sceneId];
+    floorBadge.textContent = room.floor;
+    floorBadgeCompact.textContent = room.floor;
+    nowRoomEl.textContent = room.name;
+    nowRoomCompact.textContent = `${room.name} · ${view.label}`;
+    viewCountCompact.textContent = room.views.length > 1 ? `${room.views.length}視角` : "";
+    nowViewEl.textContent = view.subtitle;
+
+    const idx = ALL.findIndex(x => x.view.id === sceneId);
+    shotIdxEl.textContent = idx >= 0 ? idx + 1 : 1;
+
+    viewPillsEl.innerHTML = "";
+    if (room.views.length > 1) {
+      room.views.forEach(v => {
+        const b = document.createElement("button");
+        b.className = "view-pill";
+        b.textContent = v.label;
+        b.setAttribute("aria-pressed", String(v.id === sceneId));
+        b.addEventListener("click", () => loadView(v.id));
+        viewPillsEl.appendChild(b);
+      });
+    }
+
+    roomNavEl.querySelectorAll(".room-btn").forEach(btn => {
+      const curr = btn.dataset.room === room.id;
+      btn.setAttribute("aria-current", curr ? "true" : "false");
+      if (curr) btn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+    });
+
+    setMapFloor(room.floor);
+    if (updateHash) history.replaceState(null, "", `#${sceneId}`);
+  }
+
+  function loadView(sceneId) {
+    hintEl.classList.add("hidden");
+    if (!SCENE_META[sceneId]) return;
+    if (viewer.getScene() !== sceneId) viewer.loadScene(sceneId);
+    syncUI(sceneId);
+  }
+
+  function buildRoomNav() {
+    let prev = null;
+    ROOMS.forEach(r => {
+      if (prev && prev !== r.floor) {
+        const d = document.createElement("span");
+        d.className = "room-divider";
+        roomNavEl.appendChild(d);
+      }
+      prev = r.floor;
+      const b = document.createElement("button");
+      b.className = "room-btn";
+      b.dataset.room = r.id;
+      b.innerHTML = `<span class="f-tag">${r.floor}</span><span>${r.name}</span>`;
+      b.addEventListener("click", () => loadView(r.views[0].id));
+      roomNavEl.appendChild(b);
+    });
+  }
+
+  function setMapFloor(floor) {
+    mapFloor = floor;
+    const is1F = floor === "1F";
+    tab1F.setAttribute("aria-selected", String(is1F));
+    tab2F.setAttribute("aria-selected", String(!is1F));
+    svg1F.classList.toggle("active", is1F);
+    svg2F.classList.toggle("active", !is1F);
+
+    const currRoomId = SCENE_META[currentId].room.id;
+    mapDotsEl.innerHTML = "";
+    ROOMS.filter(r => r.floor === floor).forEach(r => {
+      const dot = document.createElement("button");
+      dot.className = "map-dot";
+      dot.style.left = `${r.mapX}%`;
+      dot.style.top = `${r.mapY}%`;
+      dot.setAttribute("aria-current", String(r.id === currRoomId));
+      dot.innerHTML = `<span class="map-dot-tip">${r.name}</span>`;
+      dot.addEventListener("click", () => {
+        loadView(r.views[0].id);
+        if (window.innerWidth < 768) toggleMap(false);
+      });
+      mapDotsEl.appendChild(dot);
+    });
+    updateRadar();
+  }
+
+  function toggleMap(force) {
+    mapOpen = typeof force === "boolean" ? force : !mapOpen;
+    mapPanel.classList.toggle("closed", !mapOpen);
+    btnMap.setAttribute("aria-expanded", String(mapOpen));
+    btnMapText.textContent = mapOpen ? "收起平面圖" : "平面圖";
+  }
+
+  function setUIHidden(hidden) {
+    document.body.classList.toggle("ui-hidden", hidden);
+    btnHideUI.setAttribute("aria-pressed", String(hidden));
+    iconHideUI.innerHTML = hidden
+      ? `<path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/>`
+      : `<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/>`;
+  }
+
+  // Quick tap on canvas toggles clean view
+  let tapX = 0, tapY = 0, tapT = 0;
+  panoEl.addEventListener("pointerdown", e => {
+    if (e.target.closest(".gis-hot")) return;
+    hintEl.classList.add("hidden");
+    tapX = e.clientX; tapY = e.clientY; tapT = performance.now();
+  });
+  panoEl.addEventListener("pointerup", e => {
+    if (e.target.closest(".gis-hot")) return;
+    if (Math.hypot(e.clientX - tapX, e.clientY - tapY) < 7 && (performance.now() - tapT) < 260) {
+      setUIHidden(!document.body.classList.contains("ui-hidden"));
+    }
+  });
+
+  btnHideUI.addEventListener("click", () => setUIHidden(!document.body.classList.contains("ui-hidden")));
+  btnHeadExpand.addEventListener("click", () => headCard.classList.remove("collapsed"));
+  btnHeadCollapse.addEventListener("click", () => headCard.classList.add("collapsed"));
+  btnLabels.addEventListener("click", () => {
+    const h = panoEl.classList.toggle("nolabel");
+    btnLabels.setAttribute("aria-pressed", String(h));
+    btnLabelsText.textContent = h ? "顯示標籤" : "隱藏標籤";
+  });
+  btnMap.addEventListener("click", () => toggleMap());
+  btnMapClose.addEventListener("click", () => toggleMap(false));
+  tab1F.addEventListener("click", () => setMapFloor("1F"));
+  tab2F.addEventListener("click", () => setMapFloor("2F"));
+  btnZoomIn.addEventListener("click", () => viewer.setHfov(Math.max(44, viewer.getHfov() - 12)));
+  btnZoomOut.addEventListener("click", () => viewer.setHfov(Math.min(96, viewer.getHfov() + 12)));
+  btnFullscreen.addEventListener("click", () => {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+    else document.exitFullscreen?.();
+  });
+
+  btnGallery.addEventListener("click", () => {
+    galBody.innerHTML = "";
+    ["1F", "2F"].forEach(fl => {
+      const t = document.createElement("div");
+      t.className = "gal-section-title";
+      t.textContent = fl === "1F" ? "1F 一樓空間" : "2F 二樓空間";
+      galBody.appendChild(t);
+      const g = document.createElement("div");
+      g.className = "gal-grid";
+      ROOMS.filter(r => r.floor === fl).forEach(r => {
+        r.views.forEach(v => {
+          const c = document.createElement("button");
+          c.className = "gal-card" + (v.id === currentId ? " current" : "");
+          c.innerHTML = `<img src="${v.src}" loading="lazy" /><div class="gal-card-info"><div class="gal-card-room">${r.name} · ${v.label}</div><div class="gal-card-sub">${v.subtitle}</div></div>`;
+          c.addEventListener("click", () => { galleryModal.classList.remove("open"); loadView(v.id); });
+          g.appendChild(c);
+        });
+      });
+      galBody.appendChild(g);
+    });
+    galleryModal.classList.add("open");
+  });
+  btnGalClose.addEventListener("click", () => galleryModal.classList.remove("open"));
+  galleryModal.addEventListener("click", e => { if (e.target === galleryModal) galleryModal.classList.remove("open"); });
+
+  viewer.on("scenechange", id => syncUI(id));
+
+  buildRoomNav();
+  toggleMap(mapOpen);
+  if (window.innerWidth <= 768) headCard.classList.add("collapsed");
+  syncUI(firstScene, false);
+  requestAnimationFrame(radarLoop);
+})();
+</script>
+</body>
+</html>
