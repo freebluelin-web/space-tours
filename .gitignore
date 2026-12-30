@@ -1,0 +1,6 @@
+# Keep client link registry and local scripts strictly private (never pushed to GitHub)
+案場連結總表.md
+publish_tour.ps1
+*.log
+.DS_Store
+Thumbs.db
