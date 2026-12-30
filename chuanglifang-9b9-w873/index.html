@@ -204,6 +204,100 @@ button:focus-visible {
   -webkit-backdrop-filter: blur(12px);
   border: 1px solid var(--border);
   box-shadow: var(--shadow);
+  transition: opacity 260ms ease, transform 260ms ease, padding 220ms ease;
+}
+
+.head-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  margin-left: auto;
+  border-radius: 50%;
+  background: rgba(244, 239, 231, 0.1);
+  color: var(--ink-soft);
+  flex-shrink: 0;
+  transition: transform 220ms ease, background 180ms ease;
+}
+.head-toggle svg {
+  width: 14px;
+  height: 14px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.head.collapsed .head-toggle svg {
+  transform: rotate(180deg);
+}
+
+.head-compact-bar {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+}
+.head-compact-room {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.head-compact-count {
+  font-size: 11px;
+  color: var(--brass);
+  background: rgba(205, 170, 107, 0.15);
+  border: 1px solid rgba(205, 170, 107, 0.35);
+  padding: 1px 7px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.head-compact-count:empty { display: none; }
+
+.head-full {
+  transition: opacity 200ms ease;
+}
+
+/* Clean View Mode (Hide All UI) */
+body.ui-hidden .head,
+body.ui-hidden .aux-left,
+body.ui-hidden .aux-right,
+body.ui-hidden .rooms-wrap,
+body.ui-hidden #mapPanel,
+body.ui-hidden #hint,
+body.ui-hidden .tools .tool-btn:not(#btnHideUI) {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transform: translateY(6px);
+}
+body.ui-hidden .head {
+  transform: translateY(-10px);
+}
+body.ui-hidden .hotspot-layer,
+body.ui-hidden .hot {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+body.ui-hidden #btnHideUI {
+  background: rgba(25, 22, 18, 0.52);
+  border-color: rgba(205, 170, 107, 0.55);
+  color: var(--brass);
+  width: auto;
+  padding: 0 13px;
+  border-radius: 999px;
+  gap: 6px;
+}
+.hide-ui-label {
+  display: none;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+body.ui-hidden .hide-ui-label {
+  display: inline;
 }
 
 .head-eyebrow {
@@ -299,9 +393,10 @@ button:focus-visible {
   position: fixed;
   top: calc(16px + var(--safe-t));
   right: calc(16px + var(--safe-r));
-  z-index: 20;
+  z-index: 30;
   display: flex;
   flex-direction: column;
+  align-items: flex-end;
   gap: 8px;
 }
 .tool-btn {
@@ -313,10 +408,11 @@ button:focus-visible {
   -webkit-backdrop-filter: blur(10px);
   border: 1px solid var(--border);
   color: var(--ink);
-  display: grid;
-  place-items: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
-  transition: background 180ms ease, color 180ms ease, border-color 180ms ease, transform 180ms ease;
+  transition: background 180ms ease, color 180ms ease, border-color 180ms ease, transform 180ms ease, opacity 240ms ease;
 }
 .tool-btn:hover {
   background: rgba(44, 38, 30, 0.94);
@@ -806,19 +902,52 @@ nav.rooms::-webkit-scrollbar { display: none; }
 /* ===== RESPONSIVE ===== */
 @media (max-width: 768px) {
   .head {
-    padding: 12px 15px;
-    max-width: calc(100vw - 76px - var(--safe-l) - var(--safe-r));
+    top: calc(10px + var(--safe-t));
+    left: calc(10px + var(--safe-l));
+    padding: 10px 13px;
+    border-radius: 14px;
+    max-width: calc(100vw - 68px - var(--safe-l) - var(--safe-r));
   }
-  .head h1 { font-size: 21px; }
-  .head-loc { font-size: 13px; }
-  .view-pill { padding: 5px 10px; font-size: 12px; }
-  .room-btn { height: 40px; padding: 0 14px; font-size: 14px; }
-  .glass-pill { height: 38px; padding: 0 13px; font-size: 13px; }
+  .head.collapsed {
+    padding: 6px 10px 6px 12px;
+    border-radius: 999px;
+  }
+  .head.collapsed .head-full { display: none; }
+  .head.collapsed .head-compact-bar { display: flex; }
+  .head-toggle { display: inline-flex; }
+  .head-eyebrow { margin-bottom: 2px; font-size: 11px; }
+  .head h1 { font-size: 19px; }
+  .head-unit { font-size: 11.5px; }
+  .head-loc { margin-top: 3px; font-size: 12px; }
+  .view-pills { margin-top: 8px; gap: 5px; }
+  .view-pill { padding: 4px 10px; font-size: 11.5px; }
+
+  .tools {
+    top: calc(10px + var(--safe-t));
+    right: calc(10px + var(--safe-r));
+    gap: 6px;
+  }
+  .tool-btn { width: 36px; height: 36px; }
+  .tool-btn svg { width: 16px; height: 16px; }
+  /* On mobile, users pinch-to-zoom; hide +/- buttons to save screen space */
+  #btnZoomIn, #btnZoomOut { display: none; }
+
+  .rooms-wrap {
+    left: calc(8px + var(--safe-l));
+    right: calc(8px + var(--safe-r));
+    bottom: calc(8px + var(--safe-b));
+  }
+  .room-btn { height: 34px; padding: 0 12px; font-size: 13px; gap: 5px; }
+  .room-btn .f-tag { font-size: 10px; }
+  .glass-pill { height: 34px; padding: 0 11px; font-size: 12px; gap: 5px; }
+  .glass-pill svg { width: 14px; height: 14px; }
   .shot-counter { display: none; }
-  .aux-left, .aux-right { bottom: calc(68px + var(--safe-b)); }
-  #mapPanel { bottom: calc(114px + var(--safe-b)); width: min(320px, calc(100vw - 32px)); }
-  #hint { bottom: calc(114px + var(--safe-b)); font-size: 12.5px; padding: 8px 14px; }
-  .hot { font-size: 13.5px; padding: 7px 14px 7px 10px; }
+  .aux-left { left: calc(10px + var(--safe-l)); bottom: calc(50px + var(--safe-b)); }
+  .aux-right { right: calc(10px + var(--safe-r)); bottom: calc(50px + var(--safe-b)); }
+  #mapPanel { right: calc(10px + var(--safe-r)); bottom: calc(92px + var(--safe-b)); width: min(300px, calc(100vw - 20px)); padding: 11px; }
+  #hint { bottom: calc(92px + var(--safe-b)); font-size: 12px; padding: 7px 13px; }
+  .hot { font-size: 12.5px; padding: 6px 12px 6px 9px; gap: 7px; }
+  .hot-ring { width: 15px; height: 15px; }
 }
 
 @media (max-height: 500px) {
@@ -864,26 +993,44 @@ nav.rooms::-webkit-scrollbar { display: none; }
 </main>
 <div class="stage-vignette"></div>
 
-<!-- Top-Left Info Card (No Logo) -->
-<header class="head">
-  <div class="head-eyebrow">
-    <span class="floor-badge" id="floorBadge">1F</span>
-    <span>空間導覽</span>
+<!-- Top-Left Info Card (No Logo, Collapsible on Mobile) -->
+<header class="head" id="headCard">
+  <!-- Compact Mobile Pill Bar -->
+  <button class="head-compact-bar" id="btnHeadExpand" type="button" aria-label="展開空間資訊與視角切換">
+    <span class="floor-badge" id="floorBadgeCompact">1F</span>
+    <span class="head-compact-room" id="nowRoomCompact">創立方 · 玄關</span>
+    <span class="head-compact-count" id="viewCountCompact"></span>
+    <span class="head-toggle"><svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg></span>
+  </button>
+
+  <!-- Full Info Card -->
+  <div class="head-full">
+    <div class="head-eyebrow">
+      <span class="floor-badge" id="floorBadge">1F</span>
+      <span>空間導覽</span>
+      <button class="head-toggle" id="btnHeadCollapse" type="button" aria-label="收合資訊卡">
+        <svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg>
+      </button>
+    </div>
+    <div class="head-title-row">
+      <h1>創立方</h1>
+      <span class="head-unit">B棟 9B9</span>
+    </div>
+    <div class="head-loc">
+      <span>目前位置：<strong id="nowRoom">玄關</strong></span>
+      <span class="sep">·</span>
+      <span id="nowView">玄關全景・白天自然光</span>
+    </div>
+    <div class="view-pills" id="viewPills" role="group" aria-label="切換視角與燈光"></div>
   </div>
-  <div class="head-title-row">
-    <h1>創立方</h1>
-    <span class="head-unit">B棟 9B9</span>
-  </div>
-  <div class="head-loc">
-    <span>目前位置：<strong id="nowRoom">玄關</strong></span>
-    <span class="sep">·</span>
-    <span id="nowView">玄關全景・白天自然光</span>
-  </div>
-  <div class="view-pills" id="viewPills" role="group" aria-label="切換視角與燈光"></div>
 </header>
 
 <!-- Top-Right Unified Controls -->
 <aside class="tools" aria-label="檢視控制">
+  <button class="tool-btn" id="btnHideUI" aria-pressed="false" title="隱藏／顯示全部介面（純淨賞圖）">
+    <svg viewBox="0 0 24 24" id="iconHideUI"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+    <span class="hide-ui-label">顯示選單</span>
+  </button>
   <button class="tool-btn" id="btnAutoPan" aria-pressed="false" title="自動環視">
     <svg viewBox="0 0 24 24"><polygon points="6,4 20,12 6,20" fill="currentColor" stroke="none"/></svg>
   </button>
@@ -902,7 +1049,7 @@ nav.rooms::-webkit-scrollbar { display: none; }
 </aside>
 
 <!-- Onboarding Hint -->
-<div id="hint">按住拖曳可左右環視；點畫面標籤或平面圖圓點切換空間</div>
+<div id="hint">拖曳左右環視・輕點畫面可隱藏／顯示選單</div>
 
 <!-- Bottom-Left Auxiliary Controls -->
 <div class="aux-left">
@@ -1444,8 +1591,14 @@ nav.rooms::-webkit-scrollbar { display: none; }
      ======================================================================== */
   const stage = document.getElementById("stage");
   const layers = [document.getElementById("layerA"), document.getElementById("layerB")];
+  const headCard = document.getElementById("headCard");
+  const btnHeadExpand = document.getElementById("btnHeadExpand");
+  const btnHeadCollapse = document.getElementById("btnHeadCollapse");
   const floorBadge = document.getElementById("floorBadge");
+  const floorBadgeCompact = document.getElementById("floorBadgeCompact");
   const nowRoomEl = document.getElementById("nowRoom");
+  const nowRoomCompact = document.getElementById("nowRoomCompact");
+  const viewCountCompact = document.getElementById("viewCountCompact");
   const nowViewEl = document.getElementById("nowView");
   const viewPillsEl = document.getElementById("viewPills");
   const roomNavEl = document.getElementById("roomNav");
@@ -1464,6 +1617,8 @@ nav.rooms::-webkit-scrollbar { display: none; }
   const svg2F = document.getElementById("svg2F");
   const mapDotsEl = document.getElementById("mapDots");
   const radarCone = document.getElementById("radarCone");
+  const btnHideUI = document.getElementById("btnHideUI");
+  const iconHideUI = document.getElementById("iconHideUI");
   const btnAutoPan = document.getElementById("btnAutoPan");
   const btnZoomIn = document.getElementById("btnZoomIn");
   const btnZoomOut = document.getElementById("btnZoomOut");
@@ -1659,9 +1814,12 @@ nav.rooms::-webkit-scrollbar { display: none; }
       if (tv) preloadImage(tv.src);
     });
 
-    // Update Header
+    // Update Header (Full + Compact Mobile Pill)
     floorBadge.textContent = room.floor;
+    floorBadgeCompact.textContent = room.floor;
     nowRoomEl.textContent = room.name;
+    nowRoomCompact.textContent = `${room.name} · ${view.label}`;
+    viewCountCompact.textContent = room.views.length > 1 ? `${room.views.length}視角` : "";
     nowViewEl.textContent = view.subtitle;
 
     // Update Shot Counter
@@ -1807,8 +1965,22 @@ nav.rooms::-webkit-scrollbar { display: none; }
   let dragging = false;
   let lastX = 0;
   let lastY = 0;
+  let downX = 0;
+  let downY = 0;
+  let downTime = 0;
+  let movedDist = 0;
+  let lastTapTime = 0;
+  let singleTapTimer = null;
   const activePointers = new Map();
   let lastPinchDist = 0;
+
+  function setUIHidden(hidden) {
+    document.body.classList.toggle("ui-hidden", hidden);
+    btnHideUI.setAttribute("aria-pressed", String(hidden));
+    iconHideUI.innerHTML = hidden
+      ? `<path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/>`
+      : `<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/>`;
+  }
 
   stage.addEventListener("pointerdown", e => {
     if (e.button !== 0 && e.pointerType === "mouse") return;
@@ -1819,10 +1991,13 @@ nav.rooms::-webkit-scrollbar { display: none; }
     if (activePointers.size === 1) {
       dragging = true;
       stage.classList.add("dragging");
-      lastX = e.clientX;
-      lastY = e.clientY;
+      lastX = downX = e.clientX;
+      lastY = downY = e.clientY;
+      downTime = performance.now();
+      movedDist = 0;
     } else if (activePointers.size === 2) {
       dragging = false;
+      movedDist = 999;
       const pts = Array.from(activePointers.values());
       lastPinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
     }
@@ -1846,6 +2021,7 @@ nav.rooms::-webkit-scrollbar { display: none; }
     if (!dragging) return;
     const dx = e.clientX - lastX;
     const dy = e.clientY - lastY;
+    movedDist += Math.hypot(dx, dy);
     lastX = e.clientX;
     lastY = e.clientY;
     state.targetPanX = clamp(state.targetPanX + dx * 1.15, -state.maxPanX, state.maxPanX);
@@ -1853,11 +2029,25 @@ nav.rooms::-webkit-scrollbar { display: none; }
   });
 
   function endPointer(e) {
+    const wasSingle = activePointers.size === 1;
     activePointers.delete(e.pointerId);
     if (activePointers.size < 2) lastPinchDist = 0;
     if (activePointers.size === 0) {
       dragging = false;
       stage.classList.remove("dragging");
+      // Quick tap on background toggles Clean View (Hide/Show UI) without conflicting with double-tap zoom
+      if (wasSingle && movedDist < 7 && (performance.now() - downTime) < 280) {
+        const now = performance.now();
+        if (now - lastTapTime < 280) {
+          clearTimeout(singleTapTimer);
+          lastTapTime = 0;
+        } else {
+          lastTapTime = now;
+          singleTapTimer = setTimeout(() => {
+            setUIHidden(!document.body.classList.contains("ui-hidden"));
+          }, 240);
+        }
+      }
     }
   }
   stage.addEventListener("pointerup", endPointer);
@@ -1903,6 +2093,18 @@ nav.rooms::-webkit-scrollbar { display: none; }
   /* ========================================================================
      7. BUTTON EVENTS & INITIALIZATION
      ======================================================================== */
+  btnHideUI.addEventListener("click", () => {
+    dismissHint();
+    setUIHidden(!document.body.classList.contains("ui-hidden"));
+  });
+
+  btnHeadExpand.addEventListener("click", () => {
+    headCard.classList.remove("collapsed");
+  });
+  btnHeadCollapse.addEventListener("click", () => {
+    headCard.classList.add("collapsed");
+  });
+
   btnLabels.addEventListener("click", () => {
     state.labelsHidden = !state.labelsHidden;
     stage.classList.toggle("nolabel", state.labelsHidden);
@@ -1962,6 +2164,9 @@ nav.rooms::-webkit-scrollbar { display: none; }
   // Boot
   buildRoomNav();
   toggleMap(state.mapOpen);
+  if (window.innerWidth <= 768) {
+    headCard.classList.add("collapsed");
+  }
 
   const initHash = location.hash.replace(/^#/, "");
   const initFound = ALL_VIEWS.find(item => item.view.id === initHash);
