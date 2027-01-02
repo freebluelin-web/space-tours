@@ -4,116 +4,174 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
 <meta name="robots" content="noindex, nofollow">
-<title>創立方 B棟9B9｜V6 燈光與質感預覽對照</title>
+<title>創立方 B棟9B9｜V6 路線 B 白天＋夜晚預覽總覽</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { background: #101010; color: #f4f2ee; font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", sans-serif; padding: 14px 12px 56px; -webkit-font-smoothing: antialiased; }
-  header { max-width: 960px; margin: 0 auto 18px; padding: 16px; background: #1c1a17; border-radius: 14px; border: 1px solid #353029; }
-  h1 { font-size: 18px; font-weight: 700; color: #f0d7a0; margin-bottom: 8px; line-height: 1.35; }
+  body { background: #101010; color: #f4f2ee; font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", sans-serif; padding: 14px 12px 64px; -webkit-font-smoothing: antialiased; }
+  header { max-width: 960px; margin: 0 auto 14px; padding: 16px; background: #1c1a17; border-radius: 14px; border: 1px solid #353029; }
+  h1 { font-size: 18px; font-weight: 700; color: #f0d7a0; margin-bottom: 6px; line-height: 1.35; }
   p.sub { font-size: 13px; color: #cfc7bc; line-height: 1.6; }
-  .hint { margin-top: 8px; font-size: 12px; color: #a79e90; }
-  .sec-title { max-width: 960px; margin: 24px auto 12px; padding: 10px 14px; background: #221e18; border-left: 4px solid #d4af68; border-radius: 8px; }
-  .sec-title.alt { border-left-color: #6b9dc9; background: #171c22; }
-  .sec-title h2 { font-size: 16px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+  .notice { margin-top: 10px; padding: 10px 12px; background: #262015; border: 1px solid #594626; border-radius: 10px; font-size: 12.5px; color: #f2d9a6; line-height: 1.55; }
+  .tabs { position: sticky; top: 8px; z-index: 20; max-width: 960px; margin: 0 auto 16px; display: flex; gap: 6px; overflow-x: auto; padding: 8px; background: rgba(20, 18, 15, 0.92); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-radius: 12px; border: 1px solid #332e27; }
+  .tab { flex: 0 0 auto; padding: 7px 13px; border-radius: 999px; font-size: 12.5px; font-weight: 600; color: #cfc7bc; background: #25221d; border: 1px solid #3a342b; cursor: pointer; }
+  .tab.active { background: #d4af68; color: #191611; border-color: #d4af68; }
+  .sec { max-width: 960px; margin: 0 auto; }
+  .sec.hidden { display: none; }
+  .sec-title { margin: 20px auto 12px; padding: 10px 14px; background: #221e18; border-left: 4px solid #d4af68; border-radius: 8px; }
+  .sec-title.day { border-left-color: #e6c67c; background: #211f1a; }
+  .sec-title.night { border-left-color: #7ca4e6; background: #161c26; }
+  .sec-title.alt { border-left-color: #8c96a3; background: #1a1c1f; }
+  .sec-title h2 { font-size: 15.5px; font-weight: 700; color: #fff; margin-bottom: 4px; }
   .sec-title p { font-size: 12.5px; color: #c7bfb3; line-height: 1.5; }
-  .card { max-width: 960px; margin: 0 auto 18px; background: #1a1917; border-radius: 14px; overflow: hidden; border: 1px solid #2e2b25; }
-  .card-hd { padding: 12px 14px; font-size: 14.5px; font-weight: 600; color: #fff; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .tag-b { font-size: 11px; background: #d4af68; color: #191611; font-weight: 700; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
-  .tag-a { font-size: 11px; background: #3b5875; color: #eaf4ff; font-weight: 600; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+  .card { margin: 0 auto 16px; background: #1a1917; border-radius: 14px; overflow: hidden; border: 1px solid #2e2b25; }
+  .card-hd { padding: 11px 14px; font-size: 14px; font-weight: 600; color: #fff; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .tag { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+  .tag-day { background: #e8cfa0; color: #1f1a11; }
+  .tag-night { background: #4c73b3; color: #eef5ff; }
+  .tag-a { background: #3b4652; color: #dfe7ef; }
   .card a { display: block; }
   .card img { width: 100%; height: auto; display: block; background: #0b0b0b; }
-  .cap { padding: 11px 14px 14px; font-size: 13px; color: #cdc6bc; line-height: 1.6; }
-  .cap ul { padding-left: 18px; margin-top: 4px; }
-  .cap li { margin-bottom: 3px; }
-  .cmp-box { max-width: 960px; margin: 24px auto 0; display: grid; grid-template-columns: 1fr; gap: 12px; }
-  @media (min-width: 720px) { .cmp-box { grid-template-columns: 1fr 1fr; } }
-  .cmp { background: #1a1917; border: 1px solid #332e27; border-radius: 14px; padding: 14px; }
-  .cmp h3 { font-size: 15px; color: #f0d7a0; margin-bottom: 8px; }
-  .cmp.alt h3 { color: #9bc5ea; }
-  .cmp ul { padding-left: 18px; font-size: 13px; color: #d1cac0; line-height: 1.65; }
-  .cmp li { margin-bottom: 4px; }
-  .footer-note { max-width: 960px; margin: 20px auto 0; text-align: center; font-size: 12.5px; color: #9f9689; line-height: 1.6; }
+  .cap { padding: 10px 14px 13px; font-size: 12.5px; color: #cdc6bc; line-height: 1.6; }
+  .pending-box { margin: 0 auto 18px; padding: 14px; background: #161b22; border: 1px dashed #435775; border-radius: 12px; font-size: 13px; color: #c6d5ea; line-height: 1.65; }
+  .pending-box strong { color: #9bc4ff; }
+  .footer-note { max-width: 960px; margin: 24px auto 0; text-align: center; font-size: 12.5px; color: #9f9689; line-height: 1.6; }
 </style>
 </head>
 <body>
 <header>
-  <h1>創立方 B棟 9B9｜V6 燈光與質感預覽對照</h1>
-  <p class="sub">先出靜態預覽圖讓您在手機直接比較，<strong>尚未上架 V6 360° 網址</strong>；之前的所有版本（含 V4、V5 與舊網址）皆完整保留未刪。</p>
-  <p class="hint">💡 提示：直接點任何一張圖可開原圖放大細看；您也可雙指放大本頁。</p>
+  <h1>創立方 B棟 9B9｜V6 路線 B 預覽總覽</h1>
+  <p class="sub">點任何一張圖皆可開原圖放大檢視。<strong>尚未製作 V6 360° 導覽網址</strong>；原本 5 個版本與舊網址全部完整保留。</p>
+  <div class="notice">
+    <strong>目前進度：已完成 10 / 16 張（白天 8/8 全套完成 ＋ 夜晚最關鍵 2/8 完成）</strong><br>
+    剩餘 6 張夜晚視角因 Nano Banana 圖片生成額度暫時冷卻，預計今晚 <strong>19:55</strong> 自動重置後補齊並更新到本頁！
+  </div>
 </header>
 
-<div class="sec-title">
-  <h2>路線 B（強烈推薦）｜D5 精準 360° 底圖 ＋ Nano Banana 電影級精修</h2>
-  <p>鎖定您 SketchUp／D5 的 100% 精準造型，再用 Nano Banana 精修光影層次、微水泥牆、超白長虹玻璃與柔和洗牆光暈——氛圍最貼近您最愛的那 4 張範本！</p>
+<div class="tabs">
+  <button class="tab active" data-filter="all">全部預覽</button>
+  <button class="tab" data-filter="day">路線 B 白天 (8/8)</button>
+  <button class="tab" data-filter="night">路線 B 夜晚 (2/8)</button>
+  <button class="tab" data-filter="routeA">路線 A 純 D5 (3張)</button>
 </div>
 
-<div class="card">
-  <div class="card-hd"><span>B1. 一樓客廳｜藍調夜景 360°（已套用最新 3 項修正）</span><span class="tag-b">路線 B・電影級精修</span></div>
-  <a href="img/b1_living_night_nb.jpg?v=6" target="_blank"><img src="img/b1_living_night_nb.jpg?v=6" alt="路線B 一樓客廳藍調夜景"></a>
-  <div class="cap">
-    <ul>
-      <li><strong>深色木底座下方已無燈帶</strong>（依您剛才指示移除）。</li>
-      <li><strong>玄關人字紋大門不打牆面光斑</strong>，正上方嵌燈自然垂直往下柔光照明。</li>
-      <li><strong>噴砂玻璃拱門上方投射燈改柔和羽化光暈</strong>，邊緣不銳利。</li>
-      <li>電視牆微水泥柔光質感 × 高樓藍調夜景 × 3000K 樹枝吊燈與立體明暗層次。</li>
-    </ul>
+<!-- 路線 B 白天 8/8 -->
+<div class="sec" data-group="day">
+  <div class="sec-title day">
+    <h2>☀️ 路線 B｜白天自然採光全套（8 / 8 全部完成）</h2>
+    <p>全室自然日光灑落、採光區嵌燈與吊燈關閉（一眼分明就是白天！）、超白清透長虹玻璃、微水泥電視牆、廚房 5000K 乾淨白光。</p>
+  </div>
+
+  <div class="card">
+    <div class="card-hd"><span>白天 01｜玄關</span><span class="tag tag-day">路線 B・白天</span></div>
+    <a href="img/b_day_01_entry.jpg?v=61" target="_blank"><img src="img/b_day_01_entry.jpg?v=61" alt="白天01 玄關"></a>
+    <div class="cap">深色人字紋木門自然日光紋理、客廳日光灑落木地板、懸浮鞋櫃柔和微光，遠端深木底座無燈帶。</div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd"><span>白天 02｜客廳</span><span class="tag tag-day">路線 B・白天</span></div>
+    <a href="img/b_day_02_living.jpg?v=61" target="_blank"><img src="img/b_day_02_living.jpg?v=61" alt="白天02 客廳"></a>
+    <div class="cap">自然日光斜照木地板與茶几、吊燈與嵌燈皆關閉、微水泥電視牆柔光、窗外藍天高樓景。<br>※ 我已先發現左側深木底座邊緣有一條極細暖光殘留，19:55 額度重置補跑夜晚 6 張時會順手幫您一起修掉！</div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd"><span>白天 03｜樓梯與噴砂拱門</span><span class="tag tag-day">路線 B・白天</span></div>
+    <a href="img/b_day_03_stairs.jpg?v=61" target="_blank"><img src="img/b_day_03_stairs.jpg?v=61" alt="白天03 樓梯與噴砂拱門"></a>
+    <div class="cap">白色柔霧噴砂玻璃＋霧面不鏽鋼層板＋洞石柱立體紋理，深木底座下方乾淨無燈帶，左側灰鏡柱清晰倒影。</div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd"><span>白天 04｜多功能室（書房）</span><span class="tag tag-day">路線 B・白天</span></div>
+    <a href="img/b_day_04_study.jpg?v=61" target="_blank"><img src="img/b_day_04_study.jpg?v=61" alt="白天04 書房"></a>
+    <div class="cap">左右陽台藍天高樓自然採光灑落木地板與雙人書桌，全室嵌燈關閉，清爽明亮。</div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd"><span>白天 05｜廚房</span><span class="tag tag-day">路線 B・白天</span></div>
+    <a href="img/b_day_05_kitchen.jpg?v=61" target="_blank"><img src="img/b_day_05_kitchen.jpg?v=61" alt="白天05 廚房"></a>
+    <div class="cap">無窗廚區採用乾淨俐落 5000K 白光，亮白玻璃冰箱倒映遠方客廳自然日光，細節極為清透。</div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd"><span>白天 06｜二樓走道</span><span class="tag tag-day">路線 B・白天</span></div>
+    <a href="img/b_day_06_corridor.jpg?v=61" target="_blank"><img src="img/b_day_06_corridor.jpg?v=61" alt="白天06 二樓走道"></a>
+    <div class="cap">挑空大窗自然天光引進夾層，超白無框玻璃扶手與溫潤木地板拼縫清晰，頂部嵌燈關閉。</div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd"><span>白天 07｜二樓休閒空間（長虹玻璃）</span><span class="tag tag-day">路線 B・白天</span></div>
+    <a href="img/b_day_07_lounge.jpg?v=61" target="_blank"><img src="img/b_day_07_lounge.jpg?v=61" alt="白天07 二樓休閒空間"></a>
+    <div class="cap">超白透亮長虹玻璃＋純白門框，自然透出主臥微光與立體玻璃折光，木紋包樑與橘色懶骨頭細節飽滿，嵌燈關閉。</div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd"><span>白天 08｜主臥室</span><span class="tag tag-day">路線 B・白天</span></div>
+    <a href="img/b_day_08_master.jpg?v=61" target="_blank"><img src="img/b_day_08_master.jpg?v=61" alt="白天08 主臥室"></a>
+    <div class="cap">柔和自然天光穿透超白長虹玻璃灑入臥室，純白門框與純白隔間柱面、床頭微光間接燈帶、嵌燈全關。</div>
   </div>
 </div>
 
-<div class="card">
-  <div class="card-hd"><span>B2. 二樓休閒區｜長虹玻璃夜景 360°</span><span class="tag-b">路線 B・電影級精修</span></div>
-  <a href="img/b2_lounge_night_nb.jpg?v=6" target="_blank"><img src="img/b2_lounge_night_nb.jpg?v=6" alt="路線B 二樓休閒區長虹玻璃夜景"></a>
-  <div class="cap">
-    <ul>
-      <li>完整保留您的 2 顆吸頂嵌燈、橘色懶骨頭、LG 冷氣與弧形木紋包樑。</li>
-      <li>懶骨頭後方牆面加入<strong>極柔和羽化的雙道洗牆光弧</strong>。</li>
-      <li><strong>超白長虹玻璃清透立體</strong>，直接透出後方主臥室的床頭暖光與床鋪輪廓。</li>
-    </ul>
+<!-- 路線 B 夜晚 2/8 -->
+<div class="sec" data-group="night">
+  <div class="sec-title night">
+    <h2>🌙 路線 B｜藍調夜景精修（目前完成 2 / 8 最關鍵視角）</h2>
+    <p>窗外高樓藍調暮色 × 壓暗有層次的天花 × 3000K 吊燈與柔和洗牆光暈 × 拿掉深木底座燈帶 × 玄關門無牆面光斑。</p>
+  </div>
+
+  <div class="card">
+    <div class="card-hd"><span>夜晚 02｜客廳（已套用全部最新修正）</span><span class="tag tag-night">路線 B・夜景</span></div>
+    <a href="img/b_night_02_living.jpg?v=61" target="_blank"><img src="img/b_night_02_living.jpg?v=61" alt="夜晚02 客廳"></a>
+    <div class="cap">深木底座下已無燈帶、玄關門無牆面光斑、噴砂拱門柔和羽化投射光、微水泥電視牆、藍調窗景與 3000K 樹枝吊燈立體層次！</div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd"><span>夜晚 07｜二樓休閒空間（標準 2:1 長虹玻璃夜景）</span><span class="tag tag-night">路線 B・夜景</span></div>
+    <a href="img/b_night_07_lounge.jpg?v=61" target="_blank"><img src="img/b_night_07_lounge.jpg?v=61" alt="夜晚07 二樓休閒空間"></a>
+    <div class="cap">已升級標準 2:1 全景！超白長虹玻璃直接透出主臥床頭暖光與床型、懶骨頭後方極柔和雙道洗牆光弧、藍調陽台與客廳吊燈層次。</div>
+  </div>
+
+  <div class="pending-box">
+    <strong>⏳ 剩餘 6 張夜晚視角（預計今晚 19:55 額度重置後補齊）：</strong><br>
+    夜晚 01 玄關、夜晚 03 樓梯與噴砂拱門、夜晚 04 多功能室（書房）、夜晚 05 廚房（5000K 對比暖色走廊）、夜晚 06 二樓走道、夜晚 08 主臥室（＋同步清除白天 02 底座極細暖線）。
   </div>
 </div>
 
-<div class="sec-title alt">
-  <h2>路線 A｜純 D5 Lite V6 高畫質原圖（真 4K ／ 真 8K）</h2>
-  <p>完全不經 AI 後製，由 D5 Lite 改用最高畫質（high）與藍調高樓天空直接算圖，在電腦大螢幕放大時細節最銳利。</p>
-</div>
-
-<div class="card">
-  <div class="card-hd"><span>A1. 一樓客廳｜白天自然採光（4K 原圖）</span><span class="tag-a">路線 A・純 D5 真 4K</span></div>
-  <a href="img/a1_living_day_d5.jpg?v=6" target="_blank"><img src="img/a1_living_day_d5.jpg?v=6" alt="路線A 純D5 客廳白天4K"></a>
-  <div class="cap">自然日光斜灑進木地板與亞麻布沙發，無室內雜光，白天與夜晚明確區隔。</div>
-</div>
-
-<div class="card">
-  <div class="card-hd"><span>A2. 一樓客廳｜藍調夜景（4K 原圖）</span><span class="tag-a">路線 A・純 D5 真 4K</span></div>
-  <a href="img/a2_living_night_d5.jpg?v=6" target="_blank"><img src="img/a2_living_night_d5.jpg?v=6" alt="路線A 純D5 客廳藍調夜景4K"></a>
-  <div class="cap">藍調高樓窗景 × 3000K 發光吊燈 × 灰鏡倒影 × 乾淨 5000K 廚房，比 V5 層次大幅提升。</div>
-</div>
-
-<div class="card">
-  <div class="card-hd"><span>A3. 二樓休閒區｜長虹玻璃夜景（原生真 8K 全景）</span><span class="tag-a">路線 A・純 D5 真 8K</span></div>
-  <a href="img/a3_lounge_night_d5_8k.jpg?v=6" target="_blank"><img src="img/a3_lounge_night_d5_8k.jpg?v=6" alt="路線A 純D5 二樓長虹玻璃真8K"></a>
-  <div class="cap">原生 8192×4096 最高解析度，長虹玻璃清透且電腦大螢幕極近放大細節最銳利。</div>
-</div>
-
-<div class="cmp-box">
-  <div class="cmp">
-    <h3>選擇「路線 B（D5＋Nano Banana）」</h3>
-    <ul>
-      <li><strong>光影氣氛最像您愛的 4 張範本</strong>（明暗立體、微水泥細膩、洗牆光柔和、長虹玻璃透出主臥暖光）。</li>
-      <li>全套 16 張（8 白天＋8 夜晚）<strong>約 15～20 分鐘</strong>即可跑完。</li>
-      <li>正式產出時每張都會嚴格鎖定 2:1 全景、做 4K 清晰銳化升頻與 360° 無縫接邊，逐張確認零變形。</li>
-    </ul>
+<!-- 路線 A 純 D5 對照 -->
+<div class="sec" data-group="routeA">
+  <div class="sec-title alt">
+    <h2>📐 路線 A 對照｜純 D5 Lite V6 高畫質原圖（真 4K ／ 真 8K）</h2>
+    <p>保留供您與上方路線 B 隨時滑動比較銳利度與光影氛圍。</p>
   </div>
-  <div class="cmp alt">
-    <h3>選擇「路線 A（純 D5 真 8K）」</h3>
-    <ul>
-      <li><strong>原生 8192×4096 真 8K</strong>，27"～32" 電腦螢幕極近放大最銳利、零 AI 變動。</li>
-      <li>氛圍較乾淨寫實，柔和電影感略遜路線 B 一點點。</li>
-      <li>全套 16 張高畫質算圖<strong>約需 1.5 小時</strong>（會同步套用拿掉底座燈帶、玄關直下嵌燈與柔和拱門投射光）。</li>
-    </ul>
+
+  <div class="card">
+    <div class="card-hd"><span>A1. 純 D5｜一樓客廳白天（4K 原圖）</span><span class="tag tag-a">純 D5 真 4K</span></div>
+    <a href="img/a1_living_day_d5.jpg?v=6" target="_blank"><img src="img/a1_living_day_d5.jpg?v=6" alt="路線A 客廳白天4K"></a>
+  </div>
+
+  <div class="card">
+    <div class="card-hd"><span>A2. 純 D5｜一樓客廳藍調夜景（4K 原圖）</span><span class="tag tag-a">純 D5 真 4K</span></div>
+    <a href="img/a2_living_night_d5.jpg?v=6" target="_blank"><img src="img/a2_living_night_d5.jpg?v=6" alt="路線A 客廳夜景4K"></a>
+  </div>
+
+  <div class="card">
+    <div class="card-hd"><span>A3. 純 D5｜二樓長虹玻璃夜景（原生真 8K 全景）</span><span class="tag tag-a">純 D5 真 8K</span></div>
+    <a href="img/a3_lounge_night_d5_8k.jpg?v=6" target="_blank"><img src="img/a3_lounge_night_d5_8k.jpg?v=6" alt="路線A 二樓長虹玻璃8K"></a>
   </div>
 </div>
 
-<p class="footer-note">看完後直接回我「選路線 B」、「選路線 A」，或「先加看路線 B 白天預覽」即可！</p>
+<p class="footer-note">看完目前這 10 張路線 B 後，可直接告訴我有沒有哪裡要微調，以及要不要我設定今晚 19:55 自動補完最後 6 張夜晚圖！</p>
+
+<script>
+  document.querySelectorAll('.tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const f = btn.dataset.filter;
+      document.querySelectorAll('.sec').forEach(s => {
+        s.classList.toggle('hidden', f !== 'all' && s.dataset.group !== f);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+</script>
 </body>
 </html>
